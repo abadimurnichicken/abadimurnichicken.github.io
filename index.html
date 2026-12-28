@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Menu aMc – Abadi Murni Chicken</title>
+<meta name="description" content="Menu lengkap Abadi Murni Chicken (aMc) Pengkolan Kendal, Cirebon. Ayam Geprek, Chicken, CLBK, Nasi Pincuk, Miekuli, Burger, dan minuman.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:title" content="Menu aMc – Abadi Murni Chicken">
+<meta property="og:description" content="Lihat menu lengkap aMc dan pesan lewat WhatsApp, GoFood, GrabFood, atau ShopeeFood.">
+<meta property="og:image" content="assets/og-image.jpg">
+<link rel="icon" href="assets/thumbs/menu-01.webp">
+<style>
+  :root{
+    --merah:#C8202F; --kuning:#F4D03F; --teks:#1f1d1a; --redup:#6b665e;
+    --garis:#e6e3dd; --latar:#f6f5f2; --putih:#fff; --hijau:#0f7a3d;
+    --jarak:12px;
+    --tinggi-atas:calc(56px + env(safe-area-inset-top));
+    --tinggi-bawah:calc(120px + env(safe-area-inset-bottom));
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-gutter:stable; -webkit-text-size-adjust:100%}
+  html:has(dialog[open]){overflow:hidden}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--latar); color:var(--teks); line-height:1.4;
+    padding-bottom:var(--tinggi-bawah);
+  }
+  button,a{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent}
+  button{cursor:pointer; background:none; border:none}
+  :focus-visible{outline:2px solid var(--merah); outline-offset:2px}
+
+  .ikon{width:24px; height:24px; display:block; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+  .tombol-ikon{
+    flex:0 0 44px; width:44px; height:44px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* bagian atas */
+  header{
+    position:sticky; top:0; z-index:5; height:var(--tinggi-atas); background:var(--putih);
+    padding:env(safe-area-inset-top) 16px 0;
+  }
+  .baris{display:flex; align-items:center; justify-content:space-between; height:56px; max-width:720px; margin:0 auto}
+  .baris .tombol-ikon{margin-right:-10px}
+  .logo{display:block; width:104px; height:28px; border-radius:50%}
+
+  .tombol{
+    display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+    padding:0 16px; border:1px solid var(--garis); border-radius:8px; background:var(--putih);
+    font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap;
+  }
+  /* halaman menu, tersusun dari atas ke bawah */
+  main{max-width:752px; margin:0 auto; padding:var(--jarak) 16px; display:grid; gap:var(--jarak)}
+  .halaman{
+    display:block; width:100%; aspect-ratio:3/4; border-radius:8px; overflow:hidden;
+    background:var(--kuning); cursor:zoom-in;
+    scroll-margin-top:calc(var(--tinggi-atas) + var(--jarak));
+  }
+  .halaman img{display:block; width:100%; height:100%; object-fit:cover}
+
+  /* ruang di akhir, supaya halaman terakhir pun bisa berhenti tepat di bawah header */
+  main::after{
+    content:""; margin-top:calc(var(--jarak) * -1);
+    height:max(0px, calc(100vh - var(--tinggi-atas) - var(--tinggi-bawah) - var(--jarak) * 2 - min(100vw - 32px, 720px) * 4 / 3));
+    height:max(0px, calc(100lvh - var(--tinggi-atas) - var(--tinggi-bawah) - var(--jarak) * 2 - min(100vw - 32px, 720px) * 4 / 3));
+  }
+
+  /* bar bawah: filter utama + pesan */
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:5; height:var(--tinggi-bawah);
+    padding:8px 16px 0; background:var(--putih);
+  }
+  .bar-baris{display:flex; align-items:center; gap:8px; max-width:720px; margin:0 auto}
+  .bar-baris + .bar-baris{margin-top:8px}
+  .utama{flex:1; min-width:0; display:flex; gap:4px}
+  .utama button{
+    flex:1 1 auto; min-width:44px; height:44px; padding:0 6px; border-radius:10px;
+    font-size:14px; font-weight:600; color:var(--redup); white-space:nowrap;
+  }
+  .utama button[aria-current], #bukaFilter.aktif{background:var(--merah); color:#fff}
+  .wa{
+    flex:1; height:48px; display:flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--hijau); color:#fff; border-radius:10px; font-size:16px; font-weight:650; text-decoration:none;
+  }
+  .wa svg{width:22px; height:22px; fill:currentColor}
+  .wa .putar{display:none; width:20px; height:20px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:putar .8s linear infinite}
+  .wa[aria-busy="true"] svg{display:none}
+  .wa[aria-busy="true"] .putar{display:block}
+  @keyframes putar{to{transform:rotate(1turn)}}
+
+  /* semua halaman & perbesar */
+  dialog{
+    width:100%; height:100%; max-width:none; max-height:none; border:none;
+    background:var(--latar); color:var(--teks); overflow:auto; overscroll-behavior:contain;
+  }
+  .grid-atas{
+    position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center;
+    padding:calc(8px + env(safe-area-inset-top)) 16px 8px; background:var(--putih); border-bottom:1px solid var(--garis);
+  }
+  .grid-atas h2{font-size:16px; font-weight:650}
+  .grid-isi{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:20px 16px;
+    max-width:1100px; margin:0 auto; padding:20px 16px 32px;
+  }
+  .grid-isi button{text-align:left; font-size:14px; font-weight:500; align-self:start}
+  .grid-isi img{display:block; width:100%; aspect-ratio:3/4; border-radius:6px; margin-bottom:8px; background:var(--kuning)}
+  .zoom{background:#1c1b19}
+  .zoom img{display:block; width:max(200vw,1100px); max-width:1536px; aspect-ratio:3/4; margin:0 auto; cursor:zoom-out}
+  .zoom .tombol{position:fixed; top:calc(12px + env(safe-area-inset-top)); right:16px}
+
+  /* popup semua filter */
+  .filter{
+    width:100%; max-width:560px; height:fit-content; max-height:85vh; margin:auto auto 0;
+    background:var(--putih); border-radius:16px 16px 0 0; animation:naik .2s ease-out;
+  }
+  .filter::backdrop{background:rgba(31,29,26,.5)}
+  @keyframes naik{from{transform:translateY(40px)}}
+  .filter-isi{padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+  .filter-atas{display:flex; align-items:center; justify-content:space-between; margin-bottom:4px}
+  .filter-atas h2{font-size:16px; font-weight:650; padding-left:12px}
+  .filter-daftar{display:grid; grid-template-columns:1fr 1fr; gap:4px}
+  .filter-daftar button{min-height:44px; padding:4px 12px; border-radius:10px; font-size:14px; font-weight:500; line-height:1.25; text-align:left}
+  .filter-daftar button[aria-current]{background:var(--merah); color:#fff; font-weight:600}
+
+  @media (max-width:340px){.utama button{padding:0 2px; font-size:13px}}
+  @media (prefers-reduced-motion:reduce){.filter{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="baris">
+    <h1><img class="logo" src="assets/logo-amc.webp" width="211" height="57" alt="aMc – Abadi Murni Chicken"></h1>
+    <button class="tombol-ikon" id="bukaGrid" aria-label="Semua Halaman"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+  </div>
+</header>
+
+<main id="menu"></main>
+
+<div class="bar" id="bar">
+  <div class="bar-baris">
+    <nav class="utama" id="utama" aria-label="Filter utama"></nav>
+    <button class="tombol-ikon" id="bukaFilter" aria-label="Semua filter" aria-haspopup="dialog"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+  </div>
+  <div class="bar-baris">
+    <a class="wa" id="pesanWa" href="https://wa.me/6285320778080">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="putar"></span>
+      <span id="teksWa" aria-live="polite">Pesan via WA</span>
+    </a>
+    <a class="tombol-ikon" href="assets/Menu-aMc.pdf" download aria-label="Simpan Menu"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></a>
+  </div>
+</div>
+
+<dialog class="filter" id="filter" aria-labelledby="judulFilter">
+  <div class="filter-isi">
+    <div class="filter-atas">
+      <h2 id="judulFilter">Semua Filter</h2>
+      <button class="tombol-ikon" id="tutupFilter" aria-label="Tutup"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="filter-daftar" id="filterDaftar"></div>
+  </div>
+</dialog>
+
+<dialog id="grid" aria-label="Semua halaman menu">
+  <div class="grid-atas">
+    <h2>Semua Halaman</h2>
+    <button class="tombol" id="tutupGrid">Tutup</button>
+  </div>
+  <div class="grid-isi" id="gridIsi"></div>
+</dialog>
+
+<dialog class="zoom" id="zoom" aria-label="Halaman diperbesar">
+  <img id="zoomImg" alt="">
+  <button class="tombol" id="tutupZoom">Tutup</button>
+</dialog>
+
+<script>
+  // Daftar halaman — urutan sama seperti PDF. Ganti/tambah di sini kalau menu berubah.
+  // "utama" = teks tombol di filter utama (bar bawah), maksimal 4.
+  const halaman = [
+    { file: "menu-01", judul: "Cover" },
+    { file: "menu-02", judul: "Ayam Geprek", utama: "Geprek" },
+    { file: "menu-03", judul: "Paket Ayam Geprek" },
+    { file: "menu-04", judul: "Chicken", utama: "Chicken" },
+    { file: "menu-05", judul: "Ayam Penyet & Abon" },
+    { file: "menu-06", judul: "Spesial Kribo" },
+    { file: "menu-07", judul: "CLBK", utama: "CLBK" },
+    { file: "menu-08", judul: "CLBK Spesial" },
+    { file: "menu-09", judul: "Nasi Pincuk" },
+    { file: "menu-10", judul: "Kulit & Tunggir" },
+    { file: "menu-11", judul: "Ayam Jumbo" },
+    { file: "menu-12", judul: "Miekuli & Mie" },
+    { file: "menu-13", judul: "Burger, Kebab, Hotdog" },
+    { file: "menu-14", judul: "Minuman", utama: "Minuman" },
+    { file: "menu-15", judul: "Pesan Online" },
+  ];
+
+  const menu = document.getElementById("menu");
+  const utama = document.getElementById("utama");
+  const bar = document.getElementById("bar");
+  const filter = document.getElementById("filter");
+  const filterDaftar = document.getElementById("filterDaftar");
+  const bukaFilter = document.getElementById("bukaFilter");
+  const gridIsi = document.getElementById("gridIsi");
+  const grid = document.getElementById("grid");
+  const zoom = document.getElementById("zoom");
+  const zoomImg = document.getElementById("zoomImg");
+  let aktif = -1;
+
+  halaman.forEach((h, i) => {
+    // halaman utama
+    const hal = document.createElement("button");
+    hal.className = "halaman";
+    hal.setAttribute("aria-label", `Perbesar halaman ${h.judul}`);
+    hal.innerHTML = `<img src="assets/pages/${h.file}.webp" alt="Menu aMc – ${h.judul}" width="1536" height="2048" loading="${i < 2 ? "eager" : "lazy"}">`;
+    hal.addEventListener("click", e => bukaZoom(i, e));
+    menu.appendChild(hal);
+
+    // filter: semua di popup, sebagian juga di bar bawah
+    const buatFilter = (teks, induk, klik) => {
+      const f = document.createElement("button");
+      f.textContent = teks;
+      f.dataset.i = i;
+      f.addEventListener("click", klik);
+      induk.appendChild(f);
+    };
+    buatFilter(h.judul, filterDaftar, () => { filter.close(); keHalaman(i); });
+    if (h.utama) buatFilter(h.utama, utama, () => keHalaman(i));
+
+    // grid thumbnail
+    const btn = document.createElement("button");
+    btn.innerHTML = `<img src="assets/thumbs/${h.file}.webp" alt="" loading="lazy">${h.judul}`;
+    btn.addEventListener("click", () => { grid.close(); keHalaman(i); });
+    gridIsi.appendChild(btn);
+  });
+
+  // Scroll otomatis: filter langsung menandai tujuan dan dikunci sampai scroll selesai.
+  // Posisi tujuan dihitung ulang tiap frame, jadi selalu berhenti tepat.
+  const tanpaGerak = matchMedia("(prefers-reduced-motion:reduce)");
+  let tujuan = null, animasi, jeda;
+
+  function keHalaman(i, langsung = tanpaGerak.matches) {
+    cancelAnimationFrame(animasi);
+    tujuan = Math.max(0, Math.min(halaman.length - 1, i));
+    tandai(tujuan);
+    const el = menu.children[tujuan];
+    const jarakAtas = parseFloat(getComputedStyle(el).scrollMarginTop);
+    const dari = scrollY, mulai = performance.now();
+    const langkah = kini => {
+      if (tujuan === null) return; // disela pengguna
+      const t = langsung ? 1 : Math.min(1, Math.max(0, (kini - mulai) / 450));
+      const ke = scrollY + el.getBoundingClientRect().top - jarakAtas;
+      scrollTo(0, dari + (ke - dari) * (1 - (1 - t) ** 3));
+      if (t < 1) animasi = requestAnimationFrame(langkah);
+      else tujuan = null;
+    };
+    langkah(mulai);
+  }
+
+  function tandai(i) {
+    if (i === aktif) return;
+    aktif = i;
+    document.querySelectorAll("[data-i]").forEach(f =>
+      +f.dataset.i === i ? f.setAttribute("aria-current", "true") : f.removeAttribute("aria-current"));
+    const diPopup = !halaman[i].utama;
+    bukaFilter.classList.toggle("aktif", diPopup);
+    bukaFilter.setAttribute("aria-label", diPopup ? `Semua filter, aktif: ${halaman[i].judul}` : "Semua filter");
+  }
+
+  // scroll manual: tandai halaman yang sedang terlihat
+  function update() {
+    if (tujuan !== null) return;
+    const batas = innerHeight * 0.4;
+    let i = 0;
+    [...menu.children].forEach((el, k) => { if (el.getBoundingClientRect().top <= batas) i = k; });
+    tandai(i);
+  }
+
+  // pengguna menyela scroll otomatis: jangan ditarik kembali ke tujuan
+  const sela = e => { if (!bar.contains(e.target)) tujuan = null; };
+  ["wheel", "touchstart", "keydown"].forEach(n => addEventListener(n, sela, { passive: true }));
+
+  // popup filter
+  bukaFilter.onclick = () => filter.showModal();
+  document.getElementById("tutupFilter").onclick = () => filter.close();
+  filter.addEventListener("click", e => { if (e.target === filter) filter.close(); });
+
+  // Pesan via WA: ambil lokasi, lalu buka WhatsApp di tab yang sama.
+  // Tab yang sama dipakai karena tab baru setelah menunggu lokasi diblokir Safari iOS.
+  const pesanWa = document.getElementById("pesanWa");
+  const teksWa = document.getElementById("teksWa");
+  const linkWa = pesanWa.href;
+  const teksAwal = teksWa.textContent;
+
+  function ambilAlamat() {
+    return new Promise(selesai => {
+      const gagal = () => selesai("(tulis alamat di sini)");
+      setTimeout(gagal, 8000); // termasuk waktu menunggu izin
+      if (!navigator.geolocation) return gagal();
+      navigator.geolocation.getCurrentPosition(
+        p => selesai(`https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`),
+        gagal,
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+    });
+  }
+
+  function loadingWa(ya) {
+    pesanWa.setAttribute("aria-busy", ya);
+    teksWa.textContent = ya ? "Mengambil lokasi…" : teksAwal;
+  }
+
+  pesanWa.addEventListener("click", async e => {
+    e.preventDefault();
+    if (pesanWa.getAttribute("aria-busy") === "true") return;
+    loadingWa(true);
+    const alamat = await ambilAlamat();
+    const pesan = `Halo Kak, kami mau pesan:\n(tulis pesanan di sini)\n\nAntar ke: ${alamat}\nOngkos kirimnya berapa ya?\n\nTerima kasih, ditunggu kak..`;
+    location.href = `${linkWa}?text=${encodeURIComponent(pesan)}`;
+    setTimeout(() => loadingWa(false), 1500);
+  });
+  addEventListener("pageshow", e => { if (e.persisted) loadingWa(false); }); // kembali dari WhatsApp
+
+  // semua halaman
+  document.getElementById("bukaGrid").onclick = () => grid.showModal();
+  document.getElementById("tutupGrid").onclick = () => grid.close();
+
+  // perbesar, berpusat di titik yang diketuk
+  function bukaZoom(i, e) {
+    const r = menu.children[i].getBoundingClientRect();
+    const x = e.detail ? (e.clientX - r.left) / r.width : 0.5;
+    const y = e.detail ? (e.clientY - r.top) / r.height : 0;
+    zoomImg.src = `assets/pages/${halaman[i].file}.webp`;
+    zoomImg.alt = `Menu aMc – ${halaman[i].judul}`;
+    zoom.showModal();
+    const lebar = zoomImg.offsetWidth;
+    zoom.scrollTo(x * lebar - zoom.clientWidth / 2, y * lebar * 4 / 3 - zoom.clientHeight / 2);
+  }
+  zoomImg.onclick = () => zoom.close();
+  document.getElementById("tutupZoom").onclick = () => zoom.close();
+
+  // buka langsung ke halaman dari link, contoh: .../#11
+  const keLink = () => { const n = parseInt(location.hash.slice(1)); if (n > 0) keHalaman(n - 1, true); };
+  history.scrollRestoration = "manual";
+  keLink();
+  update();
+  addEventListener("hashchange", keLink);
+  addEventListener("scroll", () => { 
+    requestAnimationFrame(update);
+    clearTimeout(jeda);
+    jeda = setTimeout(() => history.replaceState(null, "", `#${aktif + 1}`), 150);
+  }, { passive: true });
+  addEventListener("resize", update);
+</script>
+</body>
+</html>
