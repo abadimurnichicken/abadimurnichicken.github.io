@@ -177,6 +177,14 @@
   </div>
 </dialog>
 
+<dialog class="filter" id="tutupWa" aria-labelledby="judulTutupWa">
+  <div class="info">
+    <h2 id="judulTutupWa">Pesan via WA sedang tutup</h2>
+    <p>Pesan via WA buka setiap hari jam <span id="jamWa"></span> WIB. Menunya tetap bisa dilihat, ya.</p>
+    <button id="tutupTutupWa">Mengerti</button>
+  </div>
+</dialog>
+
 <dialog id="grid" aria-label="Semua halaman menu">
   <div class="grid-atas">
     <h2>Semua Halaman</h2>
@@ -214,6 +222,9 @@
   // Pesan via WA dinonaktifkan untuk pelanggan yang berada di restoran.
   // Titik dari pin Google Maps "AMC Abadi Murni Chicken". Isi lat: null untuk mematikan pembatasan.
   const restoran = { lat: -6.8057721, lng: 108.6149002, radius: 50 }; // radius dalam meter
+
+  // Jam pesan via WA (WIB), setiap hari. Tepat di jam tutup sudah tidak bisa pesan.
+  const jamPesan = { buka: "08.00", tutup: "22.00" };
 
   const menu = document.getElementById("menu");
   const utama = document.getElementById("utama");
@@ -337,6 +348,18 @@
   document.getElementById("tutupDiTempat").onclick = () => diTempat.close();
   diTempat.addEventListener("click", e => { if (e.target === diTempat) diTempat.close(); });
 
+  const tutupWa = document.getElementById("tutupWa");
+  document.getElementById("jamWa").textContent = `${jamPesan.buka}–${jamPesan.tutup}`;
+  document.getElementById("tutupTutupWa").onclick = () => tutupWa.close();
+  tutupWa.addEventListener("click", e => { if (e.target === tutupWa) tutupWa.close(); });
+
+  // selalu dihitung dalam WIB (UTC+7), apa pun zona waktu HP pelanggan
+  function sedangBuka(sekarang = new Date()) {
+    const menit = jam => { const [j, m] = jam.split("."); return j * 60 + +m; };
+    const kini = ((sekarang.getUTCHours() + 7) % 24) * 60 + sekarang.getUTCMinutes();
+    return kini >= menit(jamPesan.buka) && kini < menit(jamPesan.tutup);
+  }
+
   function loadingWa(ya) {
     pesanWa.setAttribute("aria-busy", ya);
     teksWa.textContent = ya ? "Mengambil lokasi…" : teksAwal;
@@ -345,6 +368,7 @@
   pesanWa.addEventListener("click", async e => {
     e.preventDefault();
     if (pesanWa.getAttribute("aria-busy") === "true") return;
+    if (!sedangBuka()) return tutupWa.showModal();
     loadingWa(true);
     const lokasi = await ambilLokasi();
     if (lokasi && restoran.lat !== null && jarakMeter(lokasi, restoran) <= restoran.radius) {
