@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:title" content="Menu aMc – Abadi Murni Chicken">
 <meta property="og:description" content="Lihat menu lengkap aMc dan pesan lewat WhatsApp, GoFood, GrabFood, atau ShopeeFood.">
-<meta property="og:url" content="https://ahmadsibaihi.github.io/menu-amc/">
-<meta property="og:image" content="https://ahmadsibaihi.github.io/menu-amc/assets/og-image.jpg">
+<meta property="og:url" content="https://abadimurnichicken.github.io/">
+<meta property="og:image" content="https://abadimurnichicken.github.io/assets/og-image.jpg">
 <link rel="icon" href="assets/thumbs/menu-01.webp">
 <style>
   :root{
@@ -110,6 +110,12 @@
   .zoom img{display:block; width:max(200vw,1100px); max-width:1536px; aspect-ratio:3/4; margin:0 auto; cursor:zoom-out}
   .zoom .tombol{position:fixed; top:calc(12px + env(safe-area-inset-top)); right:16px}
 
+  /* pemberitahuan saat pelanggan berada di restoran */
+  .info{padding:24px 24px calc(24px + env(safe-area-inset-bottom)); text-align:center}
+  .info h2{font-size:18px; font-weight:650; margin-bottom:8px}
+  .info p{font-size:15px; color:var(--redup); margin-bottom:20px}
+  .info button{width:100%; height:48px; border-radius:10px; background:var(--merah); color:#fff; font-size:16px; font-weight:650}
+
   /* popup semua filter */
   .filter{
     width:100%; max-width:560px; height:fit-content; max-height:85vh; margin:auto auto 0;
@@ -163,6 +169,14 @@
   </div>
 </dialog>
 
+<dialog class="filter" id="diTempat" aria-labelledby="judulDiTempat">
+  <div class="info">
+    <h2 id="judulDiTempat">Anda sedang di restoran</h2>
+    <p>Pesan via WA khusus untuk pesan antar. Silakan pesan langsung di tempat, ya.</p>
+    <button id="tutupDiTempat">Mengerti</button>
+  </div>
+</dialog>
+
 <dialog id="grid" aria-label="Semua halaman menu">
   <div class="grid-atas">
     <h2>Semua Halaman</h2>
@@ -196,6 +210,10 @@
     { file: "menu-14", judul: "Minuman", utama: "Minuman" },
     { file: "menu-15", judul: "Pesan Online" },
   ];
+
+  // Pesan via WA dinonaktifkan untuk pelanggan yang berada di restoran.
+  // Titik dari pin Google Maps "AMC Abadi Murni Chicken". Isi lat: null untuk mematikan pembatasan.
+  const restoran = { lat: -6.8057721, lng: 108.6149002, radius: 50 }; // radius dalam meter
 
   const menu = document.getElementById("menu");
   const utama = document.getElementById("utama");
@@ -294,17 +312,30 @@
   const linkWa = pesanWa.href;
   const teksAwal = teksWa.textContent;
 
-  function ambilAlamat() {
+  // hasil: { lat, lng }, atau null jika ditolak, gagal, atau lebih dari 8 detik
+  function ambilLokasi() {
     return new Promise(selesai => {
-      const gagal = () => selesai("(tulis alamat di sini)");
+      const gagal = () => selesai(null);
       setTimeout(gagal, 8000); // termasuk waktu menunggu izin
       if (!navigator.geolocation) return gagal();
       navigator.geolocation.getCurrentPosition(
-        p => selesai(`https://www.google.com/maps?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`),
+        p => selesai({ lat: p.coords.latitude, lng: p.coords.longitude }),
         gagal,
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
     });
   }
+
+  // jarak dua titik dalam meter (rumus haversine)
+  function jarakMeter(a, b) {
+    const rad = d => d * Math.PI / 180;
+    const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2
+      + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(h));
+  }
+
+  const diTempat = document.getElementById("diTempat");
+  document.getElementById("tutupDiTempat").onclick = () => diTempat.close();
+  diTempat.addEventListener("click", e => { if (e.target === diTempat) diTempat.close(); });
 
   function loadingWa(ya) {
     pesanWa.setAttribute("aria-busy", ya);
@@ -315,7 +346,15 @@
     e.preventDefault();
     if (pesanWa.getAttribute("aria-busy") === "true") return;
     loadingWa(true);
-    const alamat = await ambilAlamat();
+    const lokasi = await ambilLokasi();
+    if (lokasi && restoran.lat !== null && jarakMeter(lokasi, restoran) <= restoran.radius) {
+      loadingWa(false);
+      diTempat.showModal();
+      return;
+    }
+    const alamat = lokasi
+      ? `https://www.google.com/maps?q=${lokasi.lat.toFixed(6)},${lokasi.lng.toFixed(6)}`
+      : "(tulis alamat di sini)";
     const pesan = `Halo Kak, kami mau pesan:\n(tulis pesanan di sini)\n\nAntar ke: ${alamat}\nOngkos kirimnya berapa ya?\n\nTerima kasih, ditunggu kak..`;
     location.href = `${linkWa}?text=${encodeURIComponent(pesan)}`;
     setTimeout(() => loadingWa(false), 1500);
